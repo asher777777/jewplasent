@@ -2,7 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Workshop } from '../types.ts';
 import { useAdmin } from '../contexts/AdminContext.tsx';
-import { isDummyImage, DEFAULT_SITE_IMAGE } from '../categories.ts';
+import { isDummyImage, DEFAULT_SITE_IMAGE, getWorkshopCategories } from '../categories.ts';
 
 interface RelatedWorkshopsProps {
   currentWorkshop: Workshop;
@@ -42,8 +42,10 @@ function extractSemanticTokens(str?: string): string[] {
 function calculateSemanticScore(current: Workshop, candidate: Workshop): number {
   let score = 0;
 
-  // 1. Same category (strongest semantic bond)
-  if (current.category && candidate.category && current.category.trim() === candidate.category.trim()) {
+  // 1. Same category (strongest semantic bond — checks both primary & additional categories)
+  const currentCats = getWorkshopCategories(current).map(c => c.trim());
+  const candidateCats = getWorkshopCategories(candidate).map(c => c.trim());
+  if (currentCats.some(c => candidateCats.includes(c))) {
     score += 60;
   }
 

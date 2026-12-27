@@ -65,7 +65,18 @@ const Editable: React.FC<EditableProps> = ({
 
   if (!isEditMode) {
     if (type === 'image') {
-      return <img id={id} src={cloudValue} className={className} alt="" />;
+      const isHero = id === 'hero_main_image' || id.includes('main_image');
+      return (
+        <img
+          id={id}
+          src={cloudValue}
+          className={className}
+          alt=""
+          loading={isHero ? 'eager' : 'lazy'}
+          decoding="async"
+          fetchPriority={isHero ? 'high' : 'auto'}
+        />
+      );
     }
     const hasHtmlTags = typeof cloudValue === 'string' && (cloudValue.includes('<p>') || cloudValue.includes('<h2>') || cloudValue.includes('<h3>') || cloudValue.includes('<ul>'));
     if (allowHtml || hasHtmlTags) {

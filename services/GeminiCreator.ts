@@ -1,4 +1,4 @@
-import { GoogleGenAI, Type } from "@google/genai";
+// @google/genai is loaded dynamically only when an admin invokes an AI action (keeps initial bundle tiny)
 
 const getApiKey = (): string => {
   const envKey = 
@@ -23,6 +23,7 @@ export const extractWorkshopFromImage = async (
     throw new Error("מפתח API של Gemini חסר. אנא הגדר את GEMINI_API_KEY.");
   }
 
+  const { GoogleGenAI, Type } = await import('@google/genai');
   const ai = new GoogleGenAI({ apiKey });
 
   let promptText = "Analyze this Hebrew PDF/Image page and extract workshop details. Format the output as JSON strictly matching the workshop schema. Ensure extracted text is clean Hebrew.";
@@ -84,6 +85,7 @@ export const generateWorkshopDescription = async (
   if (!apiKey) {
     throw new Error("מפתח API חסר");
   }
+  const { GoogleGenAI, Type } = await import('@google/genai');
   const ai = new GoogleGenAI({ apiKey });
   const response = await ai.models.generateContent({
     model: 'gemini-3.8-flash',

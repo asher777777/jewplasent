@@ -14,6 +14,7 @@ import RelatedWorkshops from '../components/RelatedWorkshops.tsx';
 
 interface WorkshopDetailProps {
   workshops: Workshop[];
+  loading?: boolean;
 }
 
 const DetailPoint: React.FC<{ icon: React.ReactNode; label: string; value: string; id?: string; onSave?: (val: string) => Promise<void> }> = ({ icon, label, value, id, onSave }) => (
@@ -32,7 +33,7 @@ const DetailPoint: React.FC<{ icon: React.ReactNode; label: string; value: strin
   </div>
 );
 
-const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops }) => {
+const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops, loading = false }) => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { isAdmin, isSuperAdmin, isEditMode, settings, updateSettings, getContent } = useAdmin();
@@ -46,12 +47,14 @@ const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops }) => {
   
   const workshop = workshops.find(w => String(w.id) === String(id) || (w.slug && w.slug === id));
   const [currentCategory, setCurrentCategory] = useState(workshop?.category || '');
+  const [additionalCategories, setAdditionalCategories] = useState<string[]>(workshop?.categories || []);
 
   useEffect(() => {
     if (workshop?.category) {
       setCurrentCategory(workshop.category);
     }
-  }, [workshop?.category]);
+    setAdditionalCategories(Array.isArray(workshop?.categories) ? workshop.categories : []);
+  }, [workshop?.category, workshop?.categories]);
 
   const customCategories: CategoryItem[] = settings?.customCategories || [];
   const allCategories: CategoryItem[] = [...INITIAL_CATEGORIES, ...customCategories];
@@ -152,6 +155,26 @@ const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops }) => {
     } catch (err) {
       console.error(err);
       alert("שגיאה בעדכון הקטגוריה.");
+    } finally {
+      setIsChangingCategory(false);
+    }
+  };
+
+  const handleToggleAdditionalCategory = async (catId: string) => {
+    if (catId === currentCategory) return; // Primary category is always included
+    const exists = additionalCategories.includes(catId);
+    const updated = exists
+      ? additionalCategories.filter(c => c !== catId)
+      : [...additionalCategories, catId];
+
+    setAdditionalCategories(updated);
+    setIsChangingCategory(true);
+    try {
+      await handleUpdateWorkshopField('categories', updated);
+    } catch (err) {
+      console.error(err);
+      setAdditionalCategories(additionalCategories);
+      alert("שגיאה בעדכון הקטגוריות הנוספות.");
     } finally {
       setIsChangingCategory(false);
     }
@@ -258,6 +281,14 @@ const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops }) => {
   };
 
   if (!workshop) {
+    if (loading) {
+      return (
+        <div className="min-h-screen flex flex-col items-center justify-center bg-[#f8fbfe]">
+          <div className="w-12 h-12 border-4 border-[#ff1b5a] border-t-transparent rounded-full animate-spin mb-3"></div>
+          <p className="text-blue-900 font-black font-creative text-2xl">טוען את פרטי הסדנה...</p>
+        </div>
+      );
+    }
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
         <div className="text-center">
@@ -398,41 +429,74 @@ const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops }) => {
         </div>
       </div>
 
-      {/* Category Relocation Banner for Edit Mode */}
+      {/* Category Relocation & Multi-Category Banner for Edit Mode */}
       {isEditMode && (
         <div className="bg-gradient-to-r from-amber-300 via-yellow-200 to-amber-300 border-b-2 border-amber-400 shadow-md py-3 px-4 sticky top-20 z-30">
-          <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4" dir="rtl">
-            <div className="flex items-center gap-3">
-              <div className="w-9 h-9 rounded-xl bg-amber-400 text-blue-950 flex items-center justify-center shadow-sm">
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+          <div className="max-w-7xl mx-auto space-y-3" dir="rtl">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <div className="flex items-center gap-3">
+                <div className="w-9 h-9 rounded-xl bg-amber-400 text-blue-950 flex items-center justify-center shadow-sm">
+                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" /></svg>
+                </div>
+                <div>
+                  <span className="text-xs font-black text-amber-900 block">מצב עריכה: שיוך סדנה לעמודי קטגוריות</span>
+                  <span className="text-sm font-black text-blue-950">קטגוריה ראשית (לניווט ולתגית):</span>
+                </div>
               </div>
-              <div>
-                <span className="text-xs font-black text-amber-900 block">מצב עריכה: שיוך עמוד לקטגוריה</span>
-                <span className="text-sm font-black text-blue-950">העבר עמוד זה לקטגוריה אחרת:</span>
+
+              <div className="flex items-center gap-3">
+                <select
+                  value={currentCategory}
+                  onChange={(e) => handleCategorySelect(e.target.value)}
+                  disabled={isChangingCategory}
+                  className="bg-white text-blue-900 font-black text-sm px-4 py-2.5 rounded-xl border-2 border-amber-500 shadow-sm hover:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
+                >
+                  {allCategories.map(cat => (
+                    <option key={cat.id} value={cat.id}>
+                      {cat.title} ({cat.slug})
+                    </option>
+                  ))}
+                  <option value="__NEW__" className="text-blue-600 font-bold">+ צור קטגוריה חדשה...</option>
+                </select>
+
+                {isChangingCategory && (
+                  <div className="flex items-center gap-2 text-xs font-black text-blue-900 bg-white/70 px-3 py-1.5 rounded-lg border border-amber-400 animate-pulse">
+                    <div className="w-3.5 h-3.5 border-2 border-blue-900 border-t-transparent rounded-full animate-spin"></div>
+                    שומר בענן...
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-3">
-              <select
-                value={currentCategory}
-                onChange={(e) => handleCategorySelect(e.target.value)}
-                disabled={isChangingCategory}
-                className="bg-white text-blue-900 font-black text-sm px-4 py-2.5 rounded-xl border-2 border-amber-500 shadow-sm hover:border-amber-600 focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
-              >
-                {allCategories.map(cat => (
-                  <option key={cat.id} value={cat.id}>
-                    {cat.title} ({cat.slug})
-                  </option>
-                ))}
-                <option value="__NEW__" className="text-blue-600 font-bold">+ צור קטגוריה חדשה...</option>
-              </select>
-
-              {isChangingCategory && (
-                <div className="flex items-center gap-2 text-xs font-black text-blue-900 bg-white/70 px-3 py-1.5 rounded-lg border border-amber-400 animate-pulse">
-                  <div className="w-3.5 h-3.5 border-2 border-blue-900 border-t-transparent rounded-full animate-spin"></div>
-                  מעביר עמוד קטגוריה בענן...
-                </div>
-              )}
+            {/* Multi-Category Selection Pills */}
+            <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-amber-400/50">
+              <span className="text-xs font-black text-amber-950 ml-1">
+                הצג סדנה זו גם בקטגוריות נוספות:
+              </span>
+              {allCategories.map(cat => {
+                const isPrimary = cat.id === currentCategory || cat.slug === currentCategory;
+                const isChecked = isPrimary || additionalCategories.includes(cat.id);
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    disabled={isPrimary || isChangingCategory}
+                    onClick={() => handleToggleAdditionalCategory(cat.id)}
+                    className={`px-3 py-1.5 rounded-full text-xs font-black transition-all flex items-center gap-1.5 border-2 ${
+                      isPrimary
+                        ? 'bg-blue-900 text-white border-blue-900 cursor-default opacity-90'
+                        : isChecked
+                          ? 'bg-[#ff1b5a] text-white border-[#ff1b5a] shadow-sm cursor-pointer hover:opacity-90'
+                          : 'bg-white/80 text-blue-950 border-amber-400 hover:bg-white cursor-pointer'
+                    }`}
+                    title={isPrimary ? 'קטגוריה ראשית (פעילה תמיד)' : (isChecked ? 'לחץ להסרה מקטגוריה זו' : 'לחץ להצגת הסדנה גם בקטגוריה זו')}
+                  >
+                    <span>{isChecked ? '✓' : '+'}</span>
+                    <span>{cat.title}</span>
+                    {isPrimary && <span className="text-[10px] opacity-80">(ראשית)</span>}
+                  </button>
+                );
+              })}
             </div>
           </div>
         </div>

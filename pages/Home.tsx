@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import { Workshop } from '../types.ts';
 import Editable from '../components/Editable.tsx';
-import { INITIAL_CATEGORIES, getOrderedCategories, CategoryItem, isDummyImage, DEFAULT_SITE_IMAGE } from '../categories.ts';
+import { INITIAL_CATEGORIES, getOrderedCategories, CategoryItem, isDummyImage, DEFAULT_SITE_IMAGE, workshopMatchesCategory } from '../categories.ts';
 import MomentsGallery from '../components/MomentsGallery.tsx';
 import SeoHead from '../components/SeoHead.tsx';
 import { useAdmin } from '../contexts/AdminContext.tsx';
@@ -67,7 +67,7 @@ const Home: React.FC<HomeProps> = ({ workshops }) => {
   const activeHolidays = useMemo(() => {
     const all = getOrderedCategories([...INITIAL_CATEGORIES, ...customCategories], categoryOrder);
     return all.filter(holiday => 
-      workshops.some(w => w.category === holiday.id || w.category === holiday.slug)
+      workshops.some(w => workshopMatchesCategory(w, holiday.id, holiday.slug, holiday.title))
     );
   }, [workshops, customCategories, categoryOrder]);
 

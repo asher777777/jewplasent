@@ -9,6 +9,7 @@ export interface Workshop {
   slug?: string; // English URL-friendly slug, e.g. "shofar-crafting"
   firestoreId?: string; // The actual document ID in Firebase
   category: string;
+  categories?: string[]; // Additional categories where this workshop is also displayed
   title: string;
   description: string;
   result: string;

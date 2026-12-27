@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { Workshop } from '../types.ts';
-import { findCategory, INITIAL_CATEGORIES, cleanEnglishSlug, getOrderedCategories, CategoryItem, isDummyImage, DEFAULT_SITE_IMAGE } from '../categories.ts';
+import { findCategory, INITIAL_CATEGORIES, cleanEnglishSlug, getOrderedCategories, CategoryItem, isDummyImage, DEFAULT_SITE_IMAGE, workshopMatchesCategory } from '../categories.ts';
 import WorkshopCard from '../components/WorkshopCard.tsx';
 import Editable from '../components/Editable.tsx';
 import LeadModal from '../components/LeadModal.tsx';
@@ -53,16 +53,14 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ workshops }) => {
   // Active categories that have actual content (in sorted order)
   const activeHolidays = useMemo(() => {
     return allCategories.filter(h => 
-      workshops.some(w => w.category === h.id || w.category === h.slug)
+      workshops.some(w => workshopMatchesCategory(w, h.id, h.slug, h.title))
     );
   }, [allCategories, workshops]);
 
-  // Filter workshops belonging to this category
+  // Filter workshops belonging to this category (primary or additional categories)
   const categoryWorkshops = useMemo(() => {
     return workshops.filter(w => 
-      w.category === categoryId || 
-      w.category === categorySlug ||
-      (currentCategory && w.category === currentCategory.title)
+      workshopMatchesCategory(w, categoryId, categorySlug, currentCategory?.title)
     );
   }, [workshops, categoryId, categorySlug, currentCategory]);
 

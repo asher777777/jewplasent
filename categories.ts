@@ -129,6 +129,37 @@ export const cleanEnglishSlug = (input: string): string => {
 };
 
 /**
+ * Returns all unique category identifiers assigned to a workshop (primary + additional).
+ */
+export const getWorkshopCategories = (workshop: { category?: string; categories?: string[] }): string[] => {
+  const list: string[] = [];
+  if (workshop.category) list.push(workshop.category);
+  if (Array.isArray(workshop.categories)) {
+    for (const c of workshop.categories) {
+      if (c && !list.includes(c)) list.push(c);
+    }
+  }
+  return list;
+};
+
+/**
+ * Checks whether a workshop belongs to a given category (by primary category or additional categories).
+ */
+export const workshopMatchesCategory = (
+  workshop: { category?: string; categories?: string[] },
+  categoryId: string,
+  categorySlug?: string,
+  categoryTitle?: string
+): boolean => {
+  const assigned = getWorkshopCategories(workshop);
+  return assigned.some(c =>
+    c === categoryId ||
+    (categorySlug && c === categorySlug) ||
+    (categoryTitle && c === categoryTitle)
+  );
+};
+
+/**
  * Sorts category items according to a custom order array of IDs or slugs.
  */
 export const getOrderedCategories = (

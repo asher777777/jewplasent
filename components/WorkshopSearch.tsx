@@ -120,7 +120,7 @@ export const WorkshopSearch: React.FC<WorkshopSearchProps> = ({ workshops, isMob
       if (w.isDeleted) continue;
 
       const titleNorm = normalizeHebrew(w.title);
-      const catNorm = normalizeHebrew(w.category);
+      const catNorm = normalizeHebrew([w.category, ...(w.categories || [])].filter(Boolean).join(' '));
       const descNorm = normalizeHebrew(w.description || '');
       const longDescNorm = normalizeHebrew(w.longDescription || '');
       const resultNorm = normalizeHebrew(w.result || '');

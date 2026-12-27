@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { useAdmin } from '../contexts/AdminContext.tsx';
 import Editable from './Editable.tsx';
-import { INITIAL_CATEGORIES as HOLIDAYS, CategoryItem, getOrderedCategories, isDummyImage, DEFAULT_SITE_IMAGE } from '../categories.ts';
+import { INITIAL_CATEGORIES as HOLIDAYS, CategoryItem, getOrderedCategories, isDummyImage, DEFAULT_SITE_IMAGE, workshopMatchesCategory } from '../categories.ts';
 import WorkshopSearch from './WorkshopSearch.tsx';
 
 export { HOLIDAYS };
@@ -22,7 +22,7 @@ const Navbar: React.FC<NavbarProps> = ({ workshops = [] }) => {
   const allOrderedCategories = getOrderedCategories([...HOLIDAYS, ...customCategories], categoryOrder);
 
   const activeCategories = workshops.length > 0 
-    ? allOrderedCategories.filter(h => workshops.some(w => w.category === h.id || w.category === h.slug)).map(h => h.id)
+    ? allOrderedCategories.filter(h => workshops.some(w => workshopMatchesCategory(w, h.id, h.slug, h.title))).map(h => h.id)
     : allOrderedCategories.map(h => h.id);
   const categories = activeCategories.length > 0 ? activeCategories : allOrderedCategories.map(h => h.id);
 
