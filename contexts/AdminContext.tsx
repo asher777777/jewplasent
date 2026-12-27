@@ -26,18 +26,32 @@ const SUPER_ADMIN_PREFIX = (
   'admin770'
 ).toLowerCase();
 
+const OVERRIDES_CACHE_KEY = 'jewplasent_overrides_cache_v1';
+const SETTINGS_CACHE_KEY = 'jewplasent_settings_cache_v1';
+
+const readJsonCache = (key: string): Record<string, any> => {
+  try {
+    const raw = localStorage.getItem(key);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+};
+
 export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [user, setUser] = useState<any>(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [showLoginModal, setShowLoginModal] = useState(false);
-  const [overrides, setOverrides] = useState<Record<string, any>>({});
-  const overridesRef = React.useRef<Record<string, any>>({});
+  const [overrides, setOverrides] = useState<Record<string, any>>(() => readJsonCache(OVERRIDES_CACHE_KEY));
+  const overridesRef = React.useRef<Record<string, any>>(overrides);
 
   useEffect(() => {
     overridesRef.current = overrides;
   }, [overrides]);
-  const [settings, setSettings] = useState<Record<string, any>>({});
-  const [loading, setLoading] = useState(true);
+  const [settings, setSettings] = useState<Record<string, any>>(() => readJsonCache(SETTINGS_CACHE_KEY));
+  const [loading, setLoading] = useState(() => Object.keys(overrides).length === 0);
 
   useEffect(() => {
     // 1. Listen to Auth changes
@@ -69,6 +83,9 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
         const data = snap.data().content || {};
         overridesRef.current = data;
         setOverrides(data);
+        try {
+          localStorage.setItem(OVERRIDES_CACHE_KEY, JSON.stringify(data));
+        } catch {}
       }
       setLoading(false);
     });
@@ -76,7 +93,11 @@ export const AdminProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     // 3. Listen to Site Config in Firestore (logo, siteName, etc.)
     const unsubConfig = onSnapshot(doc(db, "siteSettings", "config"), (snap) => {
       if (snap.exists()) {
-        setSettings(snap.data() || {});
+        const cfg = snap.data() || {};
+        setSettings(cfg);
+        try {
+          localStorage.setItem(SETTINGS_CACHE_KEY, JSON.stringify(cfg));
+        } catch {}
       }
     });
 

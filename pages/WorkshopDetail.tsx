@@ -227,7 +227,9 @@ const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops, loading = fa
     try {
       const safeId = String(workshop.id);
       const storageRef = ref(storage, `workshops/${safeId}/gallery_${Date.now()}_${file.name}`);
-      const snapshot = await uploadBytes(storageRef, file);
+      const snapshot = await uploadBytes(storageRef, file, {
+        cacheControl: 'public, max-age=31536000, immutable'
+      });
       const url = await getDownloadURL(snapshot.ref);
       
       const currentImages = workshop.images || [];
@@ -578,9 +580,9 @@ const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops, loading = fa
               <Editable 
                 id={`${prefix}main_image`} 
                 type="image" 
-                className="relative overflow-hidden rounded-[3rem] shadow-2xl border-4 border-white aspect-video bg-gray-100 childish-border"
+                className="w-full object-cover relative overflow-hidden rounded-[3rem] shadow-2xl border-4 border-white aspect-video bg-gray-100 childish-border"
               >
-                {galleryImages[0] || defaultWorkshopImage}
+                {galleryImages[0] || (!isDummyImage((workshop as any).image) ? (workshop as any).image : '') || defaultWorkshopImage}
               </Editable>
             </div>
 

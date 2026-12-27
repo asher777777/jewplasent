@@ -244,7 +244,9 @@ const AdminToolbar: React.FC = () => {
       if (mainImageFile) {
         try {
           const storageRef = ref(storage, `workshops/${Date.now()}_${mainImageFile.name}`);
-          const snapshot = await uploadBytes(storageRef, mainImageFile);
+          const snapshot = await uploadBytes(storageRef, mainImageFile, {
+            cacheControl: 'public, max-age=31536000, immutable'
+          });
           mainImageUrl = await getDownloadURL(snapshot.ref);
         } catch (storageErr) {
           console.warn("Storage upload failed, falling back to data URL:", storageErr);

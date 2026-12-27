@@ -38,7 +38,9 @@ const Editable: React.FC<EditableProps> = ({
     setIsUploading(true);
     try {
       const storageRef = ref(storage, `site-content/${id}_${Date.now()}`);
-      const snapshot = await uploadBytes(storageRef, file);
+      const snapshot = await uploadBytes(storageRef, file, {
+        cacheControl: 'public, max-age=31536000, immutable'
+      });
       const downloadURL = await getDownloadURL(snapshot.ref);
       if (onSave) {
         await onSave(downloadURL);
@@ -65,16 +67,20 @@ const Editable: React.FC<EditableProps> = ({
 
   if (!isEditMode) {
     if (type === 'image') {
-      const isHero = id === 'hero_main_image' || id.includes('main_image');
+      const isHighPriority =
+        id === 'hero_main_image' ||
+        id.includes('main_image') ||
+        id.startsWith('workshop_card_') ||
+        id.startsWith('category_thumb_');
       return (
         <img
           id={id}
           src={cloudValue}
           className={className}
           alt=""
-          loading={isHero ? 'eager' : 'lazy'}
+          loading={isHighPriority ? 'eager' : 'lazy'}
           decoding="async"
-          fetchPriority={isHero ? 'high' : 'auto'}
+          fetchPriority={id === 'hero_main_image' || id.includes('main_image') ? 'high' : 'auto'}
         />
       );
     }

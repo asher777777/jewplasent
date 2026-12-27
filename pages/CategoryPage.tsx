@@ -173,7 +173,9 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ workshops }) => {
     try {
       const safeSlug = categorySlug ? cleanEnglishSlug(categorySlug) : 'banner';
       const storageRef = ref(storage, `site-content/banner_${safeSlug}_${Date.now()}`);
-      const snapshot = await uploadBytes(storageRef, file);
+      const snapshot = await uploadBytes(storageRef, file, {
+        cacheControl: 'public, max-age=31536000, immutable'
+      });
       const downloadUrl = await getDownloadURL(snapshot.ref);
 
       await persistBannerUrl(downloadUrl);
@@ -199,7 +201,9 @@ const CategoryPage: React.FC<CategoryPageProps> = ({ workshops }) => {
       if (selectedBannerFile) {
         const safeSlug = categorySlug ? cleanEnglishSlug(categorySlug) : 'banner';
         const storageRef = ref(storage, `site-content/banner_${safeSlug}_${Date.now()}`);
-        const snapshot = await uploadBytes(storageRef, selectedBannerFile);
+        const snapshot = await uploadBytes(storageRef, selectedBannerFile, {
+          cacheControl: 'public, max-age=31536000, immutable'
+        });
         finalUrl = await getDownloadURL(snapshot.ref);
       } else if (modalBannerInputUrl && modalBannerInputUrl.trim()) {
         finalUrl = modalBannerInputUrl.trim();
