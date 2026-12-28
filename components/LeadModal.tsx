@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { FirestoreService } from '../services/FirestoreService.ts';
+import { useAdmin } from '../contexts/AdminContext.tsx';
+import { getEffectiveContactSettings, sendLeadEmail } from '../services/ContactService.ts';
 
 interface LeadModalProps {
   isOpen: boolean;
@@ -8,6 +10,8 @@ interface LeadModalProps {
 }
 
 const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, categoryName }) => {
+  const { settings } = useAdmin();
+  const contact = getEffectiveContactSettings(settings);
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [form, setForm] = useState({
@@ -32,8 +36,13 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, categoryName }) 
     try {
       await FirestoreService.saveLead({
         ...form,
-        source: `category_page_${categoryName}`,
-        createdAt: new Date().toISOString()
+        source: `עמוד ${categoryName}`,
+        recipientEmail: contact.leadsEmail,
+      });
+      // Send email notification to configured recipient(s)
+      await sendLeadEmail(contact.leadsEmail, {
+        ...form,
+        source: `בקשת הצעה - ${categoryName}`,
       });
       setSubmitted(true);
       setTimeout(() => {

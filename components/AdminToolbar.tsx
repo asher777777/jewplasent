@@ -11,6 +11,7 @@ import { ref, uploadBytes, getDownloadURL } from "https://www.gstatic.com/fireba
 import { FirestoreService } from '../services/FirestoreService.ts';
 import { INITIAL_CATEGORIES, cleanEnglishSlug, CategoryItem, DEFAULT_SITE_IMAGE } from '../categories.ts';
 import SeoInspectorModal from './SeoInspectorModal.tsx';
+import ContactSettingsModal from './ContactSettingsModal.tsx';
 
 const SUPER_ADMIN_USER = (
   (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_ADMIN_USER) || 
@@ -40,6 +41,7 @@ const AdminToolbar: React.FC = () => {
   const [isNewWorkshopModal, setIsNewWorkshopModal] = useState(false);
   const [isAiModalOpen, setIsAiModalOpen] = useState(false);
   const [isSeoModalOpen, setIsSeoModalOpen] = useState(false);
+  const [isContactModalOpen, setIsContactModalOpen] = useState(false);
   const [isApiKeyModalOpen, setIsApiKeyModalOpen] = useState(false);
   const [apiKeyInput, setApiKeyInput] = useState('');
   const [isTestingApiKey, setIsTestingApiKey] = useState(false);
@@ -773,6 +775,16 @@ const AdminToolbar: React.FC = () => {
               {isEditMode ? 'שמור שינויים' : 'עריכת תוכן'}
             </button>
 
+            <button 
+              type="button" 
+              onClick={() => setIsContactModalOpen(true)}
+              className="bg-emerald-600 hover:bg-emerald-500 px-3.5 py-1.5 rounded-full text-sm font-bold flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
+              title="שינוי טלפונים, וואטסאפ וכתובת מייל לקבלת פניות"
+            >
+              <span>📞</span>
+              <span>פרטי קשר ומייל</span>
+            </button>
+
             {isSuperAdmin && (
               <button onClick={() => setIsNewWorkshopModal(true)} className="bg-green-600 hover:bg-green-500 px-4 py-1.5 rounded-full text-sm font-bold shadow-md transition-all cursor-pointer">
                 + סדנה חדשה
@@ -915,6 +927,12 @@ const AdminToolbar: React.FC = () => {
           </div>
         </div>
       )}
+
+      {/* Contact & Leads Settings Modal (Available to all logged-in users) */}
+      <ContactSettingsModal
+        isOpen={isContactModalOpen}
+        onClose={() => setIsContactModalOpen(false)}
+      />
 
       {/* SEO & AIEO Inspector & Editor Modal */}
       <SeoInspectorModal

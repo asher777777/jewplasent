@@ -11,6 +11,8 @@ import { INITIAL_CATEGORIES, findCategory, cleanEnglishSlug, CategoryItem, isDum
 import { generateWorkshopDescription } from '../services/GeminiCreator.ts';
 import SeoHead from '../components/SeoHead.tsx';
 import RelatedWorkshops from '../components/RelatedWorkshops.tsx';
+import LeadModal from '../components/LeadModal.tsx';
+import { getEffectiveContactSettings, formatTelHref } from '../services/ContactService.ts';
 
 interface WorkshopDetailProps {
   workshops: Workshop[];
@@ -44,6 +46,8 @@ const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops, loading = fa
   const [newCatSlug, setNewCatSlug] = useState('');
   const [activeIconPicker, setActiveIconPicker] = useState<number>(-1);
   const [isGeneratingDesc, setIsGeneratingDesc] = useState(false);
+  const [isLeadModalOpen, setIsLeadModalOpen] = useState(false);
+  const contact = getEffectiveContactSettings(settings);
   
   const workshop = workshops.find(w => String(w.id) === String(id) || (w.slug && w.slug === id));
   const [currentCategory, setCurrentCategory] = useState(workshop?.category || '');
@@ -846,16 +850,27 @@ const WorkshopDetail: React.FC<WorkshopDetailProps> = ({ workshops, loading = fa
               </div>
 
               <div className="flex flex-col gap-4 w-full">
-                 <button className="w-full bg-[#ff1b5a] text-white py-6 rounded-3xl font-black text-2xl shadow-xl hover:scale-105 transition-all font-creative cursor-pointer">
+                 <button 
+                   type="button"
+                   onClick={() => setIsLeadModalOpen(true)}
+                   className="w-full bg-[#ff1b5a] text-white py-6 rounded-3xl font-black text-2xl shadow-xl hover:scale-105 transition-all font-creative cursor-pointer"
+                 >
                     בקשת הצעה לפעילות
                  </button>
-                 <a href="tel:0584327701" className="text-center font-black text-blue-900 hover:text-[#ff1b5a] transition-colors py-3 text-lg">
-                   התקשרו: <span className="underline">058-4327701</span>
+                 <a href={formatTelHref(contact.phone)} className="text-center font-black text-blue-900 hover:text-[#ff1b5a] transition-colors py-3 text-lg">
+                   התקשרו: <span className="underline" dir="ltr">{contact.phone}</span>
                  </a>
               </div>
             </div>
           </div>
         </div>
+
+        {/* Lead Request Modal for this Workshop */}
+        <LeadModal
+          isOpen={isLeadModalOpen}
+          onClose={() => setIsLeadModalOpen(false)}
+          categoryName={workshop.title}
+        />
 
         {/* Related Workshops Listing (Semantic Default + Admin Configurable) */}
         <RelatedWorkshops currentWorkshop={workshop} allWorkshops={workshops} />

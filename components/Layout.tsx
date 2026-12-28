@@ -1,5 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import Navbar from './Navbar.tsx';
+import { useAdmin } from '../contexts/AdminContext.tsx';
+import { getEffectiveContactSettings, formatTelHref, formatWhatsAppUrl } from '../services/ContactService.ts';
 
 import { Workshop } from '../types.ts';
 
@@ -117,6 +119,8 @@ const AccessibilityModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
 
 const Layout: React.FC<LayoutProps> = ({ children, workshops = [] }) => {
   const [isAccOpen, setIsAccOpen] = useState(false);
+  const { settings } = useAdmin();
+  const contact = getEffectiveContactSettings(settings);
 
   return (
     <div className="min-h-screen flex flex-col selection:bg-pink-100 selection:text-pink-600 overflow-x-hidden max-w-full relative">
@@ -133,7 +137,7 @@ const Layout: React.FC<LayoutProps> = ({ children, workshops = [] }) => {
       >
         {/* WhatsApp Button */}
         <a 
-          href="https://wa.me/972584327701" 
+          href={formatWhatsAppUrl(contact.whatsapp)} 
           target="_blank" 
           rel="noopener noreferrer" 
           className="w-11 h-11 sm:w-12 sm:h-12 bg-[#25D366] text-white rounded-full shadow-2xl hover:scale-110 active:scale-95 transition-transform flex items-center justify-center cursor-pointer hover:shadow-green-200 relative group pointer-events-auto"
@@ -175,8 +179,8 @@ const Layout: React.FC<LayoutProps> = ({ children, workshops = [] }) => {
           
           <div className="grid md:grid-cols-3 gap-8 max-w-4xl mx-auto mb-16">
             <div className="bg-white/5 p-6 rounded-2xl border border-white/5">
-              <span className="block text-blue-300 font-black mb-2">טלפון להזמנות (בצלאל):</span>
-              <a href="tel:0584327701" className="text-xl font-black hover:text-[#ff1b5a] transition-colors" dir="ltr">058-4327701</a>
+              <span className="block text-blue-300 font-black mb-2">טלפון להזמנות ({contact.contactName}):</span>
+              <a href={formatTelHref(contact.phone)} className="text-xl font-black hover:text-[#ff1b5a] transition-colors" dir="ltr">{contact.phone}</a>
             </div>
             <div className="bg-white/5 p-6 rounded-2xl border border-white/5">
               <span className="block text-blue-300 font-black mb-2">מספר תכנית בגפ"ן:</span>

@@ -2,8 +2,12 @@
 import React, { useState } from 'react';
 import { db } from '../firebase.ts';
 import { collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+import { useAdmin } from '../contexts/AdminContext.tsx';
+import { getEffectiveContactSettings, formatTelHref, sendLeadEmail } from '../services/ContactService.ts';
 
 const Contact: React.FC = () => {
+  const { settings } = useAdmin();
+  const contact = getEffectiveContactSettings(settings);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [formData, setFormData] = useState({
@@ -19,9 +23,17 @@ const Contact: React.FC = () => {
     try {
       await addDoc(collection(db, "leads"), {
         ...formData,
+        source: 'עמוד צור קשר',
+        recipientEmail: contact.leadsEmail,
         createdAt: serverTimestamp()
       });
+      // Send lead notification directly to configured email(s)
+      await sendLeadEmail(contact.leadsEmail, {
+        ...formData,
+        source: 'עמוד צור קשר (הזמנת סדנה)'
+      });
       setSubmitted(true);
+      setFormData({ name: '', phone: '', institution: '', message: '' });
     } catch (err) {
       console.error("Error saving lead:", err);
       alert("חלה שגיאה בשליחת הטופס. נסו שוב.");
@@ -60,8 +72,8 @@ const Contact: React.FC = () => {
                   </svg>
                 </div>
                 <div>
-                  <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-1">טלפון ישיר - בצלאל</h4>
-                  <a href="tel:0584327701" className="text-3xl text-blue-900 font-black hover:text-[#ff1b5a] transition-colors">058-4327701</a>
+                  <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-1">טלפון ישיר - {contact.contactName}</h4>
+                  <a href={formatTelHref(contact.phone)} className="text-3xl text-blue-900 font-black hover:text-[#ff1b5a] transition-colors" dir="ltr">{contact.phone}</a>
                 </div>
               </div>
 
@@ -73,7 +85,7 @@ const Contact: React.FC = () => {
                 </div>
                 <div>
                   <h4 className="text-sm font-black text-gray-400 uppercase tracking-widest mb-1">דוא"ל לתיאומים</h4>
-                  <a href="mailto:office@sadnaot.com" className="text-3xl text-blue-900 font-black hover:text-[#ff1b5a] transition-colors">office@sadnaot.com</a>
+                  <a href={`mailto:${contact.displayEmail}`} className="text-3xl text-blue-900 font-black hover:text-[#ff1b5a] transition-colors" dir="ltr">{contact.displayEmail}</a>
                 </div>
               </div>
             </div>
@@ -87,7 +99,7 @@ const Contact: React.FC = () => {
                     <svg className="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="3" d="M5 13l4 4L19 7" /></svg>
                   </div>
                   <h3 className="text-4xl font-black text-blue-950 mb-4 font-creative">ההודעה נשלחה בהצלחה!</h3>
-                  <p className="text-gray-500 text-lg font-bold">בצלאל יחזור אליכם בהקדם האפשרי.</p>
+                  <p className="text-gray-500 text-lg font-bold">{contact.contactName} יחזור אליכם בהקדם האפשרי.</p>
                   <button onClick={() => setSubmitted(false)} className="mt-10 text-blue-600 font-black underline">שלח הודעה נוספת</button>
                 </div>
               ) : (

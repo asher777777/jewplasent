@@ -6,6 +6,7 @@ import { INITIAL_CATEGORIES, getOrderedCategories, CategoryItem, isDummyImage, D
 import MomentsGallery from '../components/MomentsGallery.tsx';
 import SeoHead from '../components/SeoHead.tsx';
 import { useAdmin } from '../contexts/AdminContext.tsx';
+import { getEffectiveContactSettings } from '../services/ContactService.ts';
 
 interface HomeProps {
   workshops: Workshop[];
@@ -56,6 +57,7 @@ const Features = [
 
 const Home: React.FC<HomeProps> = ({ workshops }) => {
   const { getContent, settings } = useAdmin();
+  const contact = getEffectiveContactSettings(settings);
   const catalogPdfUrl = getContent(
     'catalog_pdf_url',
     'https://firebasestorage.googleapis.com/v0/b/chabad-workshops-cms-files/o/site-content%2Fcatalog_workshops_print.pdf?alt=media&token=7c0813ed-041b-4e7c-a334-4259f52a81a9'
@@ -89,7 +91,7 @@ const Home: React.FC<HomeProps> = ({ workshops }) => {
           "url": "https://chabad-workshops-cms.web.app",
           "logo": settings?.siteLogo || "https://firebasestorage.googleapis.com/v0/b/chabad-workshops-cms-files/o/site%2Flogo_1767863965088?alt=media&token=b45fef20-47ee-456e-b050-dd612571cd43",
           "description": "סדנאות יצירה חווייתיות וערכיות לילדים ולנוער סביב לוח השנה היהודי",
-          "telephone": "058-4327701",
+          "telephone": contact.phone,
           "hasOfferCatalog": {
             "@type": "OfferCatalog",
             "name": "סדנאות יהודיות במעגל השנה",
