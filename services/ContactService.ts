@@ -49,18 +49,54 @@ export function formatWhatsAppUrl(phone: string, text?: string): string {
 export interface LeadEmailPayload {
   name: string;
   phone: string;
+  email?: string;
   institution?: string;
   message?: string;
   source?: string;
 }
 
 /**
- * Sends a lead submission via FormSubmit AJAX directly to the configured email(s).
- * Supports comma-separated multiple emails (primary + _cc).
+ * Builds a dignified, formal Hebrew auto-response message signed by
+ * Bezalel Krinberg (Manager) for the person who submitted the inquiry.
+ */
+function buildDignifiedAutoResponse(lead: LeadEmailPayload, contact: ContactSettings): string {
+  const senderName = (lead.name || 'מכובדי/תי').trim();
+  const institutionLine = lead.institution ? `\n• מוסד / ארגון: ${lead.institution}` : '';
+  const sourceLine = lead.source ? `\n• נושא הפנייה: ${lead.source}` : '';
+
+  return [
+    `שלום וברכה ${senderName},`,
+    ``,
+    `תודה רבה שפניתם אלינו – "חוויה של סדנה | ניידות חב"ד ישראל" (תכנית מאושרת במערכת גפ"ן מס' 19053).`,
+    ``,
+    `פנייתכם התקבלה אצלנו בהצלחה ונמצאת כעת בטיפול אישי. אנו שמחים על ההזדמנות להביא אליכם פעילות חינוכית, חווייתית וערכית ברמה הגבוהה ביותר, המותאמת במיוחד לקהל היעד שלכם.`,
+    ``,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    `פרטי הפנייה שנקלטו במערכת:`,
+    `• שם הפונה: ${senderName}`,
+    `• טלפון לחזרה: ${lead.phone || '-'}${institutionLine}${sourceLine}`,
+    `━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+    ``,
+    `אנו נחזור אליכם בהקדם האפשרי עם מענה מפורט והצעה מותאמת.`,
+    `לכל שאלה או תיאום דחוף, ניתן ליצור עמנו קשר ישירות:`,
+    `• טלפון ישיר: ${contact.phone}`,
+    `• דוא"ל: ${contact.displayEmail}`,
+    `• אתר הבית: https://sadna-jew.com`,
+    ``,
+    `בברכת הצלחה רבה וכל טוב,`,
+    `בצלאל קרינברג`,
+    `מנהל | חוויה של סדנה – ניידות חב"ד ישראל`,
+  ].join('\n');
+}
+
+/**
+ * Sends a lead submission via FormSubmit AJAX directly to the configured email(s),
+ * plus a formal auto-response email to the sender when an email address is provided.
  */
 export async function sendLeadEmail(
   recipientEmails: string,
-  lead: LeadEmailPayload
+  lead: LeadEmailPayload,
+  contactSettings?: ContactSettings
 ): Promise<{ ok: boolean; message?: string }> {
   const emails = (recipientEmails || '')
     .split(/[,;\s]+/)
@@ -73,6 +109,8 @@ export async function sendLeadEmail(
 
   const primaryEmail = emails[0];
   const ccEmails = emails.slice(1).join(',');
+  const effectiveContact = contactSettings || DEFAULT_CONTACT_SETTINGS;
+  const senderEmail = (lead.email || '').trim();
 
   const body: Record<string, string> = {
     _subject: `פנייה חדשה מהאתר חוויה של סדנה - ${lead.name || 'לקוח חדש'}`,
@@ -80,11 +118,18 @@ export async function sendLeadEmail(
     _captcha: 'false',
     'שם מלא': lead.name || '-',
     'טלפון': lead.phone || '-',
+    'אימייל הפונה': senderEmail || '-',
     'מוסד / יישוב': lead.institution || '-',
     'הודעה': lead.message || '-',
     'מקור הפנייה': lead.source || 'טופס יצירת קשר באתר',
     'תאריך ושעה': new Date().toLocaleString('he-IL'),
   };
+
+  if (senderEmail && senderEmail.includes('@')) {
+    body.email = senderEmail;
+    body._replyto = senderEmail;
+    body._autoresponse = buildDignifiedAutoResponse(lead, effectiveContact);
+  }
 
   if (ccEmails) {
     body._cc = ccEmails;

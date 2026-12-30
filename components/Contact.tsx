@@ -13,6 +13,7 @@ const Contact: React.FC = () => {
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
+    email: '',
     institution: '',
     message: ''
   });
@@ -27,13 +28,13 @@ const Contact: React.FC = () => {
         recipientEmail: contact.leadsEmail,
         createdAt: serverTimestamp()
       });
-      // Send lead notification directly to configured email(s)
+      // Send lead notification directly to configured email(s) + formal auto-response to sender
       await sendLeadEmail(contact.leadsEmail, {
         ...formData,
         source: 'עמוד צור קשר (הזמנת סדנה)'
-      });
+      }, contact);
       setSubmitted(true);
-      setFormData({ name: '', phone: '', institution: '', message: '' });
+      setFormData({ name: '', phone: '', email: '', institution: '', message: '' });
     } catch (err) {
       console.error("Error saving lead:", err);
       alert("חלה שגיאה בשליחת הטופס. נסו שוב.");
@@ -116,9 +117,15 @@ const Contact: React.FC = () => {
                         <input required type="tel" value={formData.phone} onChange={(e) => setFormData({...formData, phone: e.target.value})} className="w-full bg-blue-50/50 px-6 py-4 rounded-[1.5rem] border-2 border-transparent focus:border-blue-400 focus:bg-white outline-none transition-all font-bold" placeholder="050-0000000" />
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <label className="text-xs font-black text-gray-400 uppercase tracking-widest mr-4">שם המוסד</label>
-                      <input required type="text" value={formData.institution} onChange={(e) => setFormData({...formData, institution: e.target.value})} className="w-full bg-blue-50/50 px-6 py-4 rounded-[1.5rem] border-2 border-transparent focus:border-blue-400 focus:bg-white outline-none transition-all font-bold" placeholder="בית ספר / קהילה..." />
+                    <div className="grid md:grid-cols-2 gap-6">
+                      <div className="space-y-2">
+                        <label className="text-xs font-black text-gray-400 uppercase tracking-widest mr-4">שם המוסד</label>
+                        <input required type="text" value={formData.institution} onChange={(e) => setFormData({...formData, institution: e.target.value})} className="w-full bg-blue-50/50 px-6 py-4 rounded-[1.5rem] border-2 border-transparent focus:border-blue-400 focus:bg-white outline-none transition-all font-bold" placeholder="בית ספר / קהילה..." />
+                      </div>
+                      <div className="space-y-2">
+                        <label className="text-xs font-black text-gray-400 uppercase tracking-widest mr-4">דוא"ל (לקבלת אישור במייל)</label>
+                        <input type="email" dir="ltr" value={formData.email} onChange={(e) => setFormData({...formData, email: e.target.value})} className="w-full bg-blue-50/50 px-6 py-4 rounded-[1.5rem] border-2 border-transparent focus:border-blue-400 focus:bg-white outline-none transition-all font-bold text-left" placeholder="name@example.com" />
+                      </div>
                     </div>
                     <div className="space-y-2">
                       <label className="text-xs font-black text-gray-400 uppercase tracking-widest mr-4">הודעה</label>

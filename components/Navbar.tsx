@@ -9,9 +9,10 @@ export { HOLIDAYS };
 
 interface NavbarProps {
   workshops?: any[];
+  onOpenOrderModal?: () => void;
 }
 
-const Navbar: React.FC<NavbarProps> = ({ workshops = [] }) => {
+const Navbar: React.FC<NavbarProps> = ({ workshops = [], onOpenOrderModal }) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const [isMobileSearchOpen, setIsMobileSearchOpen] = useState(false);
@@ -120,6 +121,40 @@ const Navbar: React.FC<NavbarProps> = ({ workshops = [] }) => {
                         );
                       })}
                     </div>
+
+                    {/* Staff Login / Logout inside Dropdown */}
+                    <div className="relative z-10 mt-4 pt-3 border-t border-gray-100 flex justify-between items-center">
+                      <span className="text-xs font-bold text-gray-400">אזור ניהול והדרכה</span>
+                      {isAdmin ? (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            logout();
+                          }}
+                          className="flex items-center gap-1.5 text-red-600 hover:text-red-700 font-black text-xs bg-red-50 hover:bg-red-100 px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
+                        >
+                          <span>התנתק</span>
+                          <svg className="w-3.5 h-3.5 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                          </svg>
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsDropdownOpen(false);
+                            setShowLoginModal(true);
+                          }}
+                          className="flex items-center gap-1.5 text-blue-900 hover:text-[#ff1b5a] font-black text-xs bg-yellow-100 hover:bg-yellow-200 px-3.5 py-1.5 rounded-full transition-all cursor-pointer"
+                        >
+                          <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                          </svg>
+                          <span>כניסת אנשי צוות</span>
+                        </button>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -150,28 +185,15 @@ const Navbar: React.FC<NavbarProps> = ({ workshops = [] }) => {
                 </svg>
               </button>
 
-              {/* User / Login Button */}
-              {isAdmin ? (
-                <button 
-                  onClick={logout}
-                  className="flex items-center gap-2 text-blue-900 hover:text-white font-black text-sm bg-yellow-400/50 hover:bg-yellow-500/50 px-4 py-2 rounded-full transition-all cursor-pointer"
-                >
-                  <span>התנתק</span>
-                  <svg className="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                  </svg>
-                </button>
-              ) : (
-                <button 
-                  onClick={() => setShowLoginModal(true)}
-                  className="flex items-center gap-2 text-blue-900 hover:text-white font-black text-sm bg-yellow-400/50 hover:bg-yellow-500/50 px-4 py-2 rounded-full transition-all cursor-pointer"
-                >
-                  <span>כניסת צוות</span>
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                  </svg>
-                </button>
-              )}
+              {/* Primary CTA Button: הזמינו סדנה */}
+              <button
+                type="button"
+                onClick={onOpenOrderModal}
+                className="flex items-center gap-1.5 bg-[#ff1b5a] hover:bg-[#e61750] text-white font-black text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+              >
+                <span>✨</span>
+                <span>הזמינו סדנה</span>
+              </button>
 
               {/* Mobile Hamburger Button */}
               <div className="flex md:hidden">
@@ -253,6 +275,39 @@ const Navbar: React.FC<NavbarProps> = ({ workshops = [] }) => {
             >
               הזמנת סדנה
             </Link>
+
+            {/* Staff Login / Logout inside Mobile Dropdown Menu */}
+            <div className="pt-3 border-t border-yellow-500/50">
+              {isAdmin ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    logout();
+                  }}
+                  className="w-full flex items-center justify-center gap-2 bg-red-500 hover:bg-red-600 text-white font-black text-sm py-2.5 px-4 rounded-xl transition-all cursor-pointer shadow-sm"
+                >
+                  <span>התנתק מאזור הצוות</span>
+                  <svg className="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setIsOpen(false);
+                    setShowLoginModal(true);
+                  }}
+                  className="w-full flex items-center justify-center gap-2 bg-white/60 hover:bg-white text-blue-950 font-black text-sm py-2.5 px-4 rounded-xl transition-all cursor-pointer shadow-sm"
+                >
+                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                  </svg>
+                  <span>כניסת אנשי צוות</span>
+                </button>
+              )}
+            </div>
           </div>
         )}
       </nav>

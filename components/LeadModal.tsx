@@ -17,6 +17,7 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, categoryName }) 
   const [form, setForm] = useState({
     name: '',
     phone: '',
+    email: '',
     institution: '',
     message: ''
   });
@@ -39,16 +40,16 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, categoryName }) 
         source: `עמוד ${categoryName}`,
         recipientEmail: contact.leadsEmail,
       });
-      // Send email notification to configured recipient(s)
+      // Send email notification to configured recipient(s) + formal auto-response to sender
       await sendLeadEmail(contact.leadsEmail, {
         ...form,
         source: `בקשת הצעה - ${categoryName}`,
-      });
+      }, contact);
       setSubmitted(true);
       setTimeout(() => {
         onClose();
         setSubmitted(false);
-        setForm({ name: '', phone: '', institution: '', message: '' });
+        setForm({ name: '', phone: '', email: '', institution: '', message: '' });
       }, 2500);
     } catch (err) {
       console.error("Error saving lead:", err);
@@ -111,6 +112,18 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, categoryName }) 
                   onChange={e => setForm({ ...form, phone: e.target.value })} 
                   className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:bg-white focus:border-blue-500 outline-none font-bold text-right"
                   placeholder="050-0000000"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-gray-500 mb-1">כתובת דוא"ל (לקבלת אישור ופרטים במייל)</label>
+                <input 
+                  type="email" 
+                  dir="ltr"
+                  value={form.email} 
+                  onChange={e => setForm({ ...form, email: e.target.value })} 
+                  className="w-full bg-gray-50 border border-gray-200 px-4 py-3 rounded-xl focus:bg-white focus:border-blue-500 outline-none font-bold text-left"
+                  placeholder="name@example.com"
                 />
               </div>
 

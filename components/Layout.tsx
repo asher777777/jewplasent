@@ -1,9 +1,12 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Navbar from './Navbar.tsx';
 import { useAdmin } from '../contexts/AdminContext.tsx';
 import { getEffectiveContactSettings, formatTelHref, formatWhatsAppUrl } from '../services/ContactService.ts';
 
 import { Workshop } from '../types.ts';
+
+const LeadModal = lazy(() => import('./LeadModal.tsx'));
+const SCROLL_POPUP_KEY = 'lead_modal_scroll_50_shown';
 
 interface LayoutProps {
   children: React.ReactNode;
@@ -119,12 +122,40 @@ const AccessibilityModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
 
 const Layout: React.FC<LayoutProps> = ({ children, workshops = [] }) => {
   const [isAccOpen, setIsAccOpen] = useState(false);
-  const { settings } = useAdmin();
+  const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
+  const { settings, isEditMode } = useAdmin();
   const contact = getEffectiveContactSettings(settings);
+
+  // Auto-open LeadModal once when visitor scrolls >= 50% of the page
+  useEffect(() => {
+    try {
+      if (sessionStorage.getItem(SCROLL_POPUP_KEY) === '1') return;
+    } catch {}
+
+    const handleScroll = () => {
+      if (isEditMode) return;
+      try {
+        if (sessionStorage.getItem(SCROLL_POPUP_KEY) === '1') return;
+      } catch {}
+
+      const scrollTop = window.scrollY || document.documentElement.scrollTop || 0;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+      if (docHeight > 200 && scrollTop / docHeight >= 0.5) {
+        try {
+          sessionStorage.setItem(SCROLL_POPUP_KEY, '1');
+        } catch {}
+        setIsOrderModalOpen(true);
+        window.removeEventListener('scroll', handleScroll);
+      }
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [isEditMode]);
 
   return (
     <div className="min-h-screen flex flex-col selection:bg-pink-100 selection:text-pink-600 overflow-x-hidden max-w-full relative">
-      <Navbar workshops={workshops} />
+      <Navbar workshops={workshops} onOpenOrderModal={() => setIsOrderModalOpen(true)} />
 
       <main className="flex-grow">
         {children}
@@ -168,6 +199,16 @@ const Layout: React.FC<LayoutProps> = ({ children, workshops = [] }) => {
       </div>
 
       <AccessibilityModal isOpen={isAccOpen} onClose={() => setIsAccOpen(false)} />
+
+      {isOrderModalOpen && (
+        <Suspense fallback={null}>
+          <LeadModal
+            isOpen={isOrderModalOpen}
+            onClose={() => setIsOrderModalOpen(false)}
+            categoryName="חוויה של סדנה"
+          />
+        </Suspense>
+      )}
 
       {/* Footer */}
       <footer className="bg-blue-950 text-white py-16 relative overflow-hidden">
