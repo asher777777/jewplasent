@@ -52,7 +52,7 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, categoryName }) 
       // Fire Google Ads conversion event on successful lead submission
       if (typeof (window as any).gtag === 'function') {
         (window as any).gtag('event', 'conversion', {
-          send_to: 'AW-998312155/GmlACLjk1NcdENuRhNwD',
+          send_to: 'AW-998312155/GmlACLjKlNcdENuRhNwD',
         });
       }
 
