@@ -36,6 +36,13 @@ const Contact: React.FC = () => {
         ...formData,
         source: 'עמוד צור קשר (הזמנת סדנה)'
       }, contact).catch(err => console.warn('Background email send failed:', err));
+      // Fire Google Ads conversion event on successful lead submission
+      if (typeof (window as any).gtag === 'function') {
+        (window as any).gtag('event', 'conversion', {
+          send_to: 'AW-998312155/GmlACLjk1NcdENuRhNwD',
+        });
+      }
+
       setSubmitted(true);
       setFormData({ name: '', phone: '', email: '', institution: '', message: '' });
     } catch (err) {

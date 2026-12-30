@@ -49,6 +49,13 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, categoryName }) 
         source: `בקשת הצעה - ${categoryName}`,
       }, contact).catch(err => console.warn('Background email send failed:', err));
 
+      // Fire Google Ads conversion event on successful lead submission
+      if (typeof (window as any).gtag === 'function') {
+        (window as any).gtag('event', 'conversion', {
+          send_to: 'AW-998312155/GmlACLjk1NcdENuRhNwD',
+        });
+      }
+
       setSubmitted(true);
       setTimeout(() => {
         onClose();
