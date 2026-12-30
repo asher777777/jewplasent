@@ -185,11 +185,11 @@ const Navbar: React.FC<NavbarProps> = ({ workshops = [], onOpenOrderModal }) => 
                 </svg>
               </button>
 
-              {/* Primary CTA Button: הזמינו סדנה */}
+              {/* Primary CTA Button (Desktop): הזמינו סדנה */}
               <button
                 type="button"
                 onClick={onOpenOrderModal}
-                className="flex items-center gap-1.5 bg-[#ff1b5a] hover:bg-[#e61750] text-white font-black text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-full shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer"
+                className="hidden md:flex items-center gap-1.5 bg-[#ff1b5a] hover:bg-[#e61750] text-white font-black text-sm px-5 py-2.5 rounded-full shadow-lg hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
               >
                 <span>✨</span>
                 <span>הזמינו סדנה</span>

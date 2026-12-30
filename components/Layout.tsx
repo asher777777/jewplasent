@@ -123,7 +123,7 @@ const AccessibilityModal: React.FC<{ isOpen: boolean; onClose: () => void }> = (
 const Layout: React.FC<LayoutProps> = ({ children, workshops = [] }) => {
   const [isAccOpen, setIsAccOpen] = useState(false);
   const [isOrderModalOpen, setIsOrderModalOpen] = useState(false);
-  const { settings, isEditMode } = useAdmin();
+  const { settings, isEditMode, isAdmin } = useAdmin();
   const contact = getEffectiveContactSettings(settings);
 
   // Auto-open LeadModal once when visitor scrolls >= 50% of the page
@@ -199,6 +199,27 @@ const Layout: React.FC<LayoutProps> = ({ children, workshops = [] }) => {
       </div>
 
       <AccessibilityModal isOpen={isAccOpen} onClose={() => setIsAccOpen(false)} />
+
+      {/* Floating Bottom CTA Button with Pulse/Glow Effect */}
+      <div
+        className={`fixed ${isAdmin ? 'bottom-20' : 'bottom-5'} left-1/2 -translate-x-1/2 z-50 pointer-events-none select-none`}
+        dir="rtl"
+      >
+        <div className="relative pointer-events-auto group">
+          <span className="absolute -inset-1 rounded-full bg-gradient-to-r from-[#ff1b5a] via-pink-500 to-amber-400 opacity-70 blur-md group-hover:opacity-100 animate-pulse transition-opacity"></span>
+          <button
+            type="button"
+            onClick={() => setIsOrderModalOpen(true)}
+            className="relative flex items-center gap-2.5 bg-gradient-to-r from-[#ff1b5a] via-[#ff2e6a] to-[#e61750] hover:brightness-110 text-white font-black text-base sm:text-lg px-7 py-3.5 rounded-full shadow-2xl border-2 border-white/80 hover:scale-105 active:scale-95 transition-all cursor-pointer whitespace-nowrap"
+          >
+            <span className="text-xl animate-bounce">✨</span>
+            <span>הזמינו סדנה</span>
+            <svg className="w-5 h-5 rotate-180 group-hover:-translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2.5" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </button>
+        </div>
+      </div>
 
       {isOrderModalOpen && (
         <Suspense fallback={null}>
