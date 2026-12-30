@@ -135,6 +135,9 @@ export async function sendLeadEmail(
     body._cc = ccEmails;
   }
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
+
   try {
     const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(primaryEmail)}`, {
       method: 'POST',
@@ -143,6 +146,7 @@ export async function sendLeadEmail(
         'Accept': 'application/json',
       },
       body: JSON.stringify(body),
+      signal: controller.signal,
     });
 
     const data = await res.json().catch(() => ({}));
@@ -155,6 +159,9 @@ export async function sendLeadEmail(
     };
   } catch (err: any) {
     console.error('Error sending lead email:', err);
-    return { ok: false, message: err?.message || 'שגיאת רשת בשליחת המייל' };
+    const isTimeout = err?.name === 'AbortError';
+    return { ok: false, message: isTimeout ? 'פג זמן ההמתנה לשרת המייל' : (err?.message || 'שגיאת רשת בשליחת המייל') };
+  } finally {
+    clearTimeout(timeoutId);
   }
 }

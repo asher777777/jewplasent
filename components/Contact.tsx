@@ -22,17 +22,20 @@ const Contact: React.FC = () => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await addDoc(collection(db, "leads"), {
-        ...formData,
-        source: 'עמוד צור קשר',
-        recipientEmail: contact.leadsEmail,
-        createdAt: serverTimestamp()
-      });
-      // Send lead notification directly to configured email(s) + formal auto-response to sender
-      await sendLeadEmail(contact.leadsEmail, {
+      await Promise.race([
+        addDoc(collection(db, "leads"), {
+          ...formData,
+          source: 'עמוד צור קשר',
+          recipientEmail: contact.leadsEmail,
+          createdAt: serverTimestamp()
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 6000))
+      ]);
+      // Fire email notification + formal auto-response in background so UI never hangs
+      sendLeadEmail(contact.leadsEmail, {
         ...formData,
         source: 'עמוד צור קשר (הזמנת סדנה)'
-      }, contact);
+      }, contact).catch(err => console.warn('Background email send failed:', err));
       setSubmitted(true);
       setFormData({ name: '', phone: '', email: '', institution: '', message: '' });
     } catch (err) {

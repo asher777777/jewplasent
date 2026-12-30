@@ -35,16 +35,20 @@ const LeadModal: React.FC<LeadModalProps> = ({ isOpen, onClose, categoryName }) 
     e.preventDefault();
     setSubmitting(true);
     try {
-      await FirestoreService.saveLead({
-        ...form,
-        source: `עמוד ${categoryName}`,
-        recipientEmail: contact.leadsEmail,
-      });
-      // Send email notification to configured recipient(s) + formal auto-response to sender
-      await sendLeadEmail(contact.leadsEmail, {
+      await Promise.race([
+        FirestoreService.saveLead({
+          ...form,
+          source: `עמוד ${categoryName}`,
+          recipientEmail: contact.leadsEmail,
+        }),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 6000))
+      ]);
+      // Fire email notification + auto-response in background so UI never hangs
+      sendLeadEmail(contact.leadsEmail, {
         ...form,
         source: `בקשת הצעה - ${categoryName}`,
-      }, contact);
+      }, contact).catch(err => console.warn('Background email send failed:', err));
+
       setSubmitted(true);
       setTimeout(() => {
         onClose();
