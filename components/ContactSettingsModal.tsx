@@ -92,6 +92,7 @@ const ContactSettingsModal: React.FC<ContactSettingsModalProps> = ({ isOpen, onC
         whatsapp: (form.whatsapp || form.phone).trim(),
         displayEmail: (form.displayEmail || form.leadsEmail).trim(),
         leadsEmail: form.leadsEmail.trim(),
+        emailWebhookUrl: (form.emailWebhookUrl || '').trim(),
       };
       await updateSettings('contactInfo', cleaned);
       setStatusMsg('✅ הגדרות יצירת הקשר והמייל נשמרו בענן והתעדכנו בכל האתר!');
@@ -113,13 +114,14 @@ const ContactSettingsModal: React.FC<ContactSettingsModalProps> = ({ isOpen, onC
     const result = await sendLeadEmail(form.leadsEmail.trim(), {
       name: 'בדיקת מערכת - חוויה של סדנה',
       phone: form.phone || '058-4327701',
+      email: form.leadsEmail.trim(),
       institution: 'הודעת בדיקה אוטומטית',
-      message: 'אם הודעה זו הגיעה לתיבת המייל שלך (או מייל אימות חד-פעמי מ-FormSubmit) — החיבור פעיל וכל פנייה חדשה מהאתר תגיע לכאן אוטומטית!',
+      message: 'אם הודעה זו הגיעה לתיבת המייל שלך — החיבור פעיל וכל פנייה חדשה מהאתר תגיע לכאן אוטומטית!',
       source: 'כפתור בדיקת מייל בהגדרות יצירת קשר',
-    });
+    }, form);
 
     if (result.ok) {
-      setStatusMsg('✅ הודעת בדיקה נשלחה בהצלחה! בדוק את תיבת המייל (כולל תיקיית ספאם/קידומי מכירות). בשימוש ראשון בכתובת חדשה יגיע מייל אישור חד-פעמי מ-FormSubmit — יש ללחוץ על Activate Form.');
+      setStatusMsg('✅ הודעת הבדיקה נשלחה בהצלחה! בדוק את תיבת המייל (כולל תיקיית ספאם/קידומי מכירות).');
     } else {
       setStatusMsg('❌ שליחת מייל הבדיקה נכשלה: ' + (result.message || 'שגיאה לא ידועה'));
     }
@@ -254,13 +256,25 @@ const ContactSettingsModal: React.FC<ContactSettingsModalProps> = ({ isOpen, onC
                   dir="ltr"
                   value={form.leadsEmail}
                   onChange={e => setForm({ ...form, leadsEmail: e.target.value })}
-                  placeholder="office@sadnaot.com (ניתן להפריד כמה מיילים בפסיק)"
+                  placeholder="sadna.jew@gmail.com (ניתן להפריד כמה מיילים בפסיק)"
                   className="w-full bg-white px-4 py-3 rounded-xl border-2 border-emerald-300 focus:border-emerald-600 outline-none font-bold text-sm text-left font-mono"
                 />
-                <p className="text-[11px] text-emerald-900 font-medium leading-relaxed">
-                  💡 כל פנייה מטופס יצירת הקשר, מעמודי הקטגוריות ומעמודי הסדנאות נשמרת אוטומטית ב-Firebase ונשלחת מיד לכתובת זו.
-                  ניתן להזין גם מספר כתובות מופרדות בפסיק.
-                  <strong> בשימוש ראשון בכתובת חדשה</strong> יישלח מייל אישור חד-פעמי מ-FormSubmit — יש לאשר אותו פעם אחת.
+              </div>
+
+              <div className="bg-blue-50/80 p-4 rounded-2xl border-2 border-blue-200 space-y-2">
+                <label className="block text-xs font-black text-blue-950">
+                  🔗 כתובת שרת המייל (Google Apps Script Web App URL) לשליחה ישירה מה-Gmail שלך:
+                </label>
+                <input
+                  type="url"
+                  dir="ltr"
+                  value={form.emailWebhookUrl || ''}
+                  onChange={e => setForm({ ...form, emailWebhookUrl: e.target.value })}
+                  placeholder="https://script.google.com/macros/s/.../exec"
+                  className="w-full bg-white px-4 py-3 rounded-xl border-2 border-blue-300 focus:border-blue-600 outline-none font-bold text-xs text-left font-mono"
+                />
+                <p className="text-[11px] text-blue-900 font-medium leading-relaxed">
+                  מומלץ! חיבור חד-פעמי של 60 שניות לחשבון ה-Gmail שלך — מבטיח הגעה של 100% לתיבת הדואר ושליחת מייל אישור מעוצב ומכובד ישירות ללקוח מאת בצלאל קרינברג.
                 </p>
               </div>
 
